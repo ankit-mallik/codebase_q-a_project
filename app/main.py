@@ -1,5 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from openai import AsyncOpenAI
 from qdrant_client import AsyncQdrantClient
 
@@ -8,6 +12,9 @@ from app.db.vector_store import VectorStore
 from app.services.embedder import Embedder
 from app.services.generator import Generator
 from app.api.routes import ingest, ask
+
+STATIC_DIR = Path(__file__).parent / "static"
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,9 +33,19 @@ async def lifespan(app: FastAPI):
     yield
     await qdrant.close()
 
+
 app = FastAPI(title="Codebase Q&A", lifespan=lifespan)
 app.include_router(ingest.router)
 app.include_router(ask.router)
+
+# Defined after `app` exists
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
 
 @app.get("/health")
 async def health():
