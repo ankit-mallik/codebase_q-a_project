@@ -275,28 +275,4 @@ Record the baseline before changing chunking, models, or search, then compare af
 | Answers ignore later snippets | Increase the context window. Create a Modelfile with `PARAMETER num_ctx 8192`, run `ollama create`, and set `LLM_MODEL` to the new name. |
 | Calling the API from Docker | Use `http://host.docker.internal:11434/v1` as the Ollama base URL. On Linux, add `extra_hosts: ["host.docker.internal:host-gateway"]`. |
 
-## Limitations
 
-- **In-memory job status:** job state is lost when the server restarts. Use ARQ or Celery for durable jobs.
-- **Full re-index:** every ingest rebuilds the repo's index. Incremental indexing is not implemented yet.
-- **Line-based chunking:** chunks can split functions and classes. Tree-sitter chunking is a planned improvement.
-- **Vector search only:** there is no keyword (BM25) search, so exact identifiers can rank poorly.
-- **No authentication:** the API is open. Add an API key dependency before exposing it.
-- **Public HTTPS repos only:** private repositories and SSH URLs are not supported.
-- **Local model quality:** smaller models follow citation instructions less reliably than larger hosted models.
-
-## Roadmap
-
-- Tree-sitter chunking by function and class
-- Hybrid search (vector + BM25) with Reciprocal Rank Fusion
-- Reranking of retrieved candidates
-- Streaming answers with Server-Sent Events
-- Incremental indexing with per-file content hashes
-- API key authentication
-- Durable background jobs with ARQ or Celery
-- Tests for the chunker, loader, and API endpoints
-- Dockerfile for the API service
-
-## License
-
-Add a license file before publishing this project. For example, MIT or Apache-2.0.
